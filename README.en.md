@@ -1,49 +1,103 @@
-# xiaohongshu-publish-skill
+<img src="docs/logo.svg" width="52" height="52" alt="Xiaohongshu Publish Skill logo">
 
-[简体中文](README.md)
+# Xiaohongshu Publish Skill
 
-**Take a finished image note to the Xiaohongshu Creator Center.** One JSON file carries the title, body, ordered local images and topics from your CLI, Codex, Claude Code or another skill. The tool tries to save a draft, then hands control to the creator for review and manual publication.
+**From AI-generated content to Xiaohongshu drafts.**
 
-![The same sample draft was completed and reopened in the live Creator Center](docs/demo.gif)
+Hand over your finished copy and local images. The skill uploads the images in order and fills in the title, body and topics, saving you the copy-paste and one-by-one uploads. It tries to save a draft and keeps the editor open when it cannot confirm a save. You review the note and click Publish yourself.
 
-The GIF shows clips from the live verification. A separate demo captures the [automated draft-save flow on the offline fixture](docs/demo-offline.gif).
+**[Install for Codex or Claude Code](#install-for-codex-or-claude-code)** · [Playwright](https://playwright.dev/) · [MIT](LICENSE) · [简体中文](README.md) · [English](README.en.md)
 
-## Quick start
+**Ask Codex in one sentence**
 
-Use Node.js 22 or newer, a local graphical desktop and a Xiaohongshu account. Download and extract the repository, then run these commands from its directory.
+> Upload the copy and images we just made to Xiaohongshu. Leave the note unpublished.
+
+## Live demo
+
+![Live Xiaohongshu Creator Center clips showing a sample draft completed and reopened](docs/demo.gif)
+
+The demo shows one live draft being completed, reopened and checked for two images, body text and two platform topics. Xiaohongshu auto-saved it on the test account. A separate offline demo shows the skill clicking Save Draft and verifying the acknowledgement. [Verification notes](docs/verification.md#english-summary) · [Offline save demo](docs/demo-offline.gif)
+
+## Features
+
+- **Hand over assets in natural language.** Use Codex, Claude Code or the standalone CLI.
+- **Fill the note in one pass.** Upload ordered local images and fill the title, body and Xiaohongshu topics.
+- **Try a draft first.** If the save cannot be verified, review the open editor and decide when to publish.
+- **Run locally.** A dedicated Chromium profile stores the sign-in session. The skill stops on verification prompts or platform restrictions.
+- **Connect to other skills.** Pass assets and read results through one JSON contract.
+- **Check before uploading.** Dry run validates local assets. The same profile directory keeps a record to block identical retry attempts.
+
+## Install for Codex or Claude Code
+
+Use **Node.js 22+**, a local graphical desktop and a Xiaohongshu account. Put the extracted `xiaohongshu-publish-skill` folder inside the project where you create your content. Run this command from **that project directory**.
+
+```bash
+npm --prefix "./xiaohongshu-publish-skill" run setup -- --agent both
+```
+
+This installs the dependencies and Chromium and links the skill for both clients in your project. Replace `both` with `codex` or `claude` to install for one client. If the source is somewhere else, pass its path to `--prefix`.
+
+Open the same project in your client and try the example above. On first use, scan the QR code with the Xiaohongshu app in the dedicated Chromium window.
+
+<details>
+<summary>Get the source with Git</summary>
+
+On the GitHub repository page, copy the address under **Code → HTTPS** and replace `REPOSITORY_URL` below. Run the clone command in your content project, then run the installation command above.
+
+```bash
+git clone "REPOSITORY_URL" xiaohongshu-publish-skill
+```
+
+</details>
+
+## CLI quick start
+
+From the source directory, install the runtime and validate the sample. Dry run checks the files locally before opening a browser or uploading anything.
 
 ```bash
 npm run setup
 node scripts/xhs.mjs prepare --input examples/note.json --dry-run
-node scripts/xhs.mjs login
 ```
 
-Scan the QR code in the dedicated Chromium window using the Xiaohongshu app. Once the CLI returns `login_ready`, copy the sample JSON to your asset directory. Update the content and filenames before running the next command. [Sample JSON](examples/note.json)
+Scan the QR code on first login. Copy the sample JSON to your asset directory, update its content and image paths, and use its path in the next command. [Sample JSON](examples/note.json)
 
 ```bash
+node scripts/xhs.mjs login
 node scripts/xhs.mjs prepare --input "/path/to/note.json"
 ```
 
-`draft_saved` means the creator page showed a draft-specific save acknowledgement. `review_required` hands off to you. Some versions hide the draft action behind a component browser automation cannot safely identify. In that case, confirm the content in the open window and use the page’s own draft control. To fill the editor for review only, add `--review`.
+Add `--review` to fill the editor for manual review. The CLI reports `draft_saved` after a confirmed save or `review_required` when it hands off the editor.
 
-## Install for Codex and Claude Code
+## Integrate with other skills
 
-From **the project where you want to use the skill**, point this command to the extracted directory. It installs the runtime and links the skill into your project.
+Copywriting, image generation and article-to-card tools can all pass their finished assets to the same Xiaohongshu skill.
 
-```bash
-npm --prefix "/path/to/xiaohongshu-publish-skill" run setup -- --agent both
+```mermaid
+flowchart TD
+    A["Article-to-card tool"] --> I["JSON input<br/>Title · Body<br/>Ordered images · Topics"]
+    B["AI image generator"] --> I
+    C["Copywriting tool"] --> I
+    I --> S["Xiaohongshu Publish Skill<br/>Sign in · Upload<br/>Fill · Try to save"]
+    S --> D["Confirmed draft"]
+    S --> R["Editor left open"]
+    D --> H["Creator reviews<br/>and publishes"]
+    R --> H
+    classDef contract fill:#e6f4f0,stroke:#588f83,color:#17493f
+    classDef skill fill:#145849,stroke:#145849,color:#ffffff
+    class I,D,R contract
+    class S skill
 ```
 
-Use `--agent codex` or `--agent claude` for one client. The installer preserves existing entries. For other Agent Skills clients, place the complete directory in the client's skill path and run `npm run setup`. Open your project in the client and ask in natural language.
+Write the `title`, `body` or `bodyFile`, `images` and optional `tags` to JSON, then invoke `prepare --input`. Read the single JSON object on stdout and check for `draft.state == "saved"` before treating the draft as confirmed. [Input, output and error codes](references/cli.md)
 
-> Use xiaohongshu-publish-skill to load reading-note.json, upload the two pictures in order, and try to save a draft.
+## Known limits
 
-> Fill the Xiaohongshu editor so I can check the preview and topics first. Leave the editor open for review.
+- The skill covers image notes in the web Creator Center using local JPEG or PNG files.
+- Some Creator Center layouts put the draft button in a component Playwright cannot reliably reach. The skill leaves the editor open so you can save it yourself. Confirm the save through the page's acknowledgement or by reopening the draft.
+- The live and installer checks ran on macOS. Windows, Linux and other account layouts are still unverified.
 
-> Dry-run these Xiaohongshu assets and report whether they are ready to upload.
+## Testing, security and contributions
 
-## Call from another skill
+Run `npm test` for 21 local tests covering image order, duplicate handling, draft confirmation and stopping on restrictions. See the verification notes for the live-account and offline results. [Verification notes](docs/verification.md#english-summary)
 
-Write the `title`, `body` or `bodyFile`, `images` and `tags` to a JSON file, then call `prepare --input …`. Read the single JSON object on stdout and check `draft.state` before treating a draft as saved. The local attempt record blocks repeats of identical content in the same data directory. Errors report the stage that stopped. [CLI and integration contract](references/cli.md)
-
-The Chromium session stays in a dedicated local profile. Playwright is the only runtime dependency. This version covers image notes and stops on verification or account restrictions. Run `npm test` for the local and Playwright fixture tests. [Verification](docs/verification.md) · [Research and design (Chinese)](docs/research-and-design.zh-CN.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+Sign-in credentials stay on your machine. Share redacted screenshots and sample assets when reporting an issue. [Contributing](CONTRIBUTING.md) · [Research and design (Chinese)](docs/research-and-design.zh-CN.md) · [MIT license](LICENSE)
