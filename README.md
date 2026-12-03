@@ -20,14 +20,14 @@
 
 ## 安装
 
-在本机装好 Node.js 22 或更新版本。仓库公开后，在你的内容项目目录运行下面两条命令。
+在本机装好 Node.js 22 或更新版本，然后在你的内容项目目录运行下面两条命令。
 
 ```bash
 git clone https://github.com/jennygogogo/xiaohongshu-publish-skill.git
 npm --prefix "./xiaohongshu-publish-skill" run setup -- --agent both
 ```
 
-上面暂用拟定的 GitHub 地址。已经有源码包的话，把解压后的 `xiaohongshu-publish-skill` 文件夹放进项目目录，直接运行第二条。只用一个客户端时，把 `both` 换成 `codex` 或 `claude`。
+已经有源码包的话，把解压后的 `xiaohongshu-publish-skill` 文件夹放进项目目录，直接运行第二条。只用一个客户端时，把 `both` 换成 `codex` 或 `claude`。
 
 在 Codex 或 Claude Code 里打开同一个项目，就可以把文案和配图交给它。第一次使用时，在弹出的窗口里用小红书 App 扫码。
 
