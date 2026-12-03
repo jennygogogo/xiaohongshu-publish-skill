@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/logo.svg" width="64" height="64" alt="小红书图文发布 Skill 标志">
+  <img src="docs/logo.svg" width="48" height="48" alt="小红书图文发布 Skill 标志">
 </p>
 
 <h1 align="center">小红书图文发布 Skill</h1>
@@ -52,18 +52,18 @@ node scripts/xhs.mjs prepare --input "/素材目录/note.json"
 ## 接入其他 Skill
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 18, "rankSpacing": 20, "padding": 10, "wrappingWidth": 260}}}%%
+%%{init: {"look": "classic", "flowchart": {"nodeSpacing": 18, "rankSpacing": 20, "padding": 10, "wrappingWidth": 260}}}%%
 flowchart TD
-    A("文案生成") --> I["JSON 输入<br/>标题 · 正文 · 图片 · 话题"]
-    B("图片生成") --> I
-    C("文章转贴图") --> I
+    A["文案生成"] --> I["JSON 输入<br/>标题 · 正文 · 图片 · 话题"]
+    B["图片生成"] --> I
+    C["文章转贴图"] --> I
     I --> S["小红书发布 Skill<br/>上传 · 填写 · 试存草稿"]
-    S --> D("小红书草稿箱")
-    S --> R("待审核编辑页")
-    D --> H("人工审核与发布")
+    S --> D["小红书草稿箱"]
+    S --> R["待审核编辑页"]
+    D --> H["人工审核与发布"]
     R --> H
-    classDef box fill:#fff1f4,stroke:#dc97a5,color:#7b1830
-    classDef skill fill:#bd1735,stroke:#bd1735,color:#ffffff
+    classDef box fill:#faf8f8,stroke:#cfc4c5,color:#3e3436
+    classDef skill fill:#f5ebec,stroke:#98535d,color:#6f333b
     class A,B,C,I,D,R,H box
     class S skill
 ```
