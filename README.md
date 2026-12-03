@@ -62,8 +62,8 @@ flowchart TD
     S --> R("待审核编辑页")
     D --> H("人工审核与发布")
     R --> H
-    classDef box fill:#f4f8f6,stroke:#9bb8af,color:#17493f
-    classDef skill fill:#145849,stroke:#145849,color:#ffffff
+    classDef box fill:#fff1f4,stroke:#dc97a5,color:#7b1830
+    classDef skill fill:#bd1735,stroke:#bd1735,color:#ffffff
     class A,B,C,I,D,R,H box
     class S skill
 ```
