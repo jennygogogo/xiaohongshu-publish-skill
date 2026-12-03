@@ -1,10 +1,16 @@
-<img src="docs/logo.svg" width="52" height="52" alt="小红书图文发布 Skill 标志">
+<p align="center">
+  <img src="docs/logo.svg" width="64" height="64" alt="小红书图文发布 Skill 标志">
+</p>
 
-# 小红书图文发布 Skill
+<h1 align="center">小红书图文发布 Skill</h1>
 
-文案和配图准备好后，可以让 Codex 或 Claude Code 帮你填进小红书创作中心。图片按顺序上传，标题、正文和话题一起填。填完先试存草稿，没确认存好就留着编辑页。你看过之后，再在网页上点「发布」。
+<p align="center"><strong>让 AI 生成的文案和配图，直接进入小红书创作中心。</strong></p>
 
-[安装](#安装) · [命令行用法](#命令行用法) · [接入其他 Skill](#接入其他-skill)
+<p align="center">
+  <a href="#安装">安装</a> · <a href="#命令行用法">命令行用法</a> · <a href="#接入其他-skill">接入其他 Skill</a>
+</p>
+
+支持 Codex、Claude Code 和命令行调用。自动按顺序上传本地图片，填写标题、正文和话题，省去反复复制文案和逐张上传。填完先尝试保存草稿，没确认存好就留着编辑页。正式发布由你审核决定。
 
 > 把刚才写的文案和配图传到小红书，先存个草稿，别发。
 
@@ -14,26 +20,16 @@
 
 ## 安装
 
-在本机装好 Node.js 22 或更新版本。把解压后的 `xiaohongshu-publish-skill` 文件夹放进你的内容项目，在项目目录运行下面这条命令。
+在本机装好 Node.js 22 或更新版本。仓库公开后，在你的内容项目目录运行下面两条命令。
 
 ```bash
+git clone https://github.com/jennygogogo/xiaohongshu-publish-skill.git
 npm --prefix "./xiaohongshu-publish-skill" run setup -- --agent both
 ```
 
-命令会给当前项目装好 Chromium 和 Skill。只用一个客户端时，把 `both` 换成 `codex` 或 `claude`。
+上面暂用拟定的 GitHub 地址。已经有源码包的话，把解压后的 `xiaohongshu-publish-skill` 文件夹放进项目目录，直接运行第二条。只用一个客户端时，把 `both` 换成 `codex` 或 `claude`。
 
 在 Codex 或 Claude Code 里打开同一个项目，就可以把文案和配图交给它。第一次使用时，在弹出的窗口里用小红书 App 扫码。
-
-<details>
-<summary>用 Git 下载</summary>
-
-从 GitHub 仓库的 **Code → HTTPS** 复制地址，替换下面的「仓库地址」。克隆到你的项目目录后，再运行上面的安装命令。
-
-```bash
-git clone "仓库地址" xiaohongshu-publish-skill
-```
-
-</details>
 
 ## 命令行用法
 
@@ -55,22 +51,21 @@ node scripts/xhs.mjs prepare --input "/素材目录/note.json"
 
 ## 接入其他 Skill
 
-写文案、生成图片或把文章排成贴图之后，其他 Skill 可以把准备好的素材交过来。
-
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 18, "rankSpacing": 20, "padding": 10, "wrappingWidth": 260}}}%%
 flowchart TD
-    A["文章转贴图"] --> I["JSON 文件<br/>标题 · 正文<br/>有序图片 · 话题"]
-    B["生成配图"] --> I
-    C["写文案"] --> I
-    I --> S["小红书图文发布<br/>上传图片 · 填写文案<br/>尝试存草稿"]
-    S --> D["存好草稿"]
-    S --> R["留在编辑页"]
-    D --> H["你审核后<br/>在网页发布"]
+    A("文案生成") --> I["JSON 输入<br/>标题 · 正文 · 图片 · 话题"]
+    B("图片生成") --> I
+    C("文章转贴图") --> I
+    I --> S["小红书发布 Skill<br/>上传 · 填写 · 试存草稿"]
+    S --> D("小红书草稿箱")
+    S --> R("待审核编辑页")
+    D --> H("人工审核与发布")
     R --> H
-    classDef contract fill:#e6f4f0,stroke:#588f83,color:#17493f
+    classDef box fill:#f4f8f6,stroke:#9bb8af,color:#17493f
     classDef skill fill:#145849,stroke:#145849,color:#ffffff
-    class I,D,R contract
+    class A,B,C,I,D,R,H box
     class S skill
 ```
 
-把 `title`、`body` 或 `bodyFile`、`images` 和可选的 `tags` 写进 JSON，再调用 `prepare --input`。读标准输出里的 JSON，用 `draft.state` 判断结果。值为 `saved` 表示已确认存好草稿。[命令行参数和返回值](references/cli.md)
+其他 Skill 把 `title`、`body` 或 `bodyFile`、`images` 和可选的 `tags` 写进 JSON，再调用 `prepare --input`。返回的 `draft.state` 为 `saved` 时，表示已确认存好草稿。[命令行参数和返回值](references/cli.md)
