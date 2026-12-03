@@ -1,0 +1,16 @@
+node_modules/
+.DS_Store
+.env
+.env.*
+.agents/skills/xiaohongshu-publish-skill
+.claude/skills/xiaohongshu-publish-skill
+.xhs-state/
+chromium/
+attempts/
+profiles/
+playwright-report/
+test-results/
+*.log
+*.webm
+cookies*.json
+storage-state*.json

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图文草稿 · 本地测试</title>
+<style>
+  :root {
+    color-scheme: light;
+    font: 17px/1.6 system-ui, sans-serif;
+    color: #182827;
+    background: #e7efed;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; }
+  main { max-width: 1000px; margin: 28px auto; padding: 0 28px; }
+  header { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 18px; }
+  h1, p { margin: 0; }
+  h1 { font-size: 34px; font-weight: 740; letter-spacing: -.03em; }
+  .mark { font: 600 12px/1.3 ui-monospace, monospace; letter-spacing: .04em; color: #32635f; }
+  .label { padding: 6px 11px; border: 1px solid #a5beb9; border-radius: 6px; white-space: nowrap; font-size: 13px; }
+  .workbench { border: 1px solid #a5beb9; border-radius: 18px; background: #fff; padding: 24px; display: grid; grid-template-columns: minmax(220px, 1fr) 1.35fr; gap: 22px; }
+  .images { min-width: 0; }
+  .upload-content { display: block; padding: 13px; border: 1px dashed #96b4ae; border-radius: 10px; background: #f3f8f7; }
+  input[type=file] { width: 100%; margin-top: 5px; font: inherit; font-size: 13px; }
+  .img-preview-area { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  figure { margin: 0; display: grid; gap: 4px; font-size: 12px; color: #32635f; }
+  img { display: block; width: 100%; border-radius: 8px; }
+  label { display: grid; gap: 4px; }
+  .form { display: grid; align-content: start; gap: 12px; }
+  .form h2, label, .field { font-size: 14px; font-weight: 650; }
+  .form h2 { margin: 0; }
+  .title-container input, .tiptap { min-height: 44px; width: 100%; padding: 9px 12px; border: 1px solid #afc7c1; border-radius: 8px; background: #fbfdfc; color: #152827; font: inherit; font-weight: 400; }
+  .tiptap { min-height: 134px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tiptap:empty::before { content: '正文将出现在这里'; pointer-events: none; color: #6c817e; }
+  [data-topic] { color: #105e80; background: #e7f4f8; padding: 0 3px; border-radius: 4px; }
+  .footer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #dce9e6; padding-top: 14px; }
+  .actions { display: flex; gap: 8px; }
+  button { padding: 9px 14px; font: inherit; cursor: pointer; border: 1px solid #347569; border-radius: 8px; background: #fff; color: #23564e; white-space: nowrap; }
+  #save { background: #155c50; color: white; }
+  [role=alert] { position: fixed; right: 5%; bottom: 6%; padding: 10px 15px; background: #d3eee1; border: 1px solid #599679; border-radius: 8px; box-shadow: 0 10px 24px #17383026; }
+  #creator-editor-topic-container .item { padding: 4px 9px; }
+  @media(max-width: 620px) { .workbench { grid-template-columns: 1fr; } header { align-items: start; } }
+</style>
+<main>
+  <header>
+    <div>
+      <div class="mark">XIAOHONGSHU-PUBLISH-SKILL · CLI DEMO</div>
+      <h1>图文草稿</h1>
+    </div>
+    <span class="label">本地测试页</span>
+  </header>
+  <div class="workbench">
+    <section class="images" aria-label="图片">
+      <label class="upload-content">上传图片
+        <input class="upload-input" type="file" accept="image/png,image/jpeg">
+      </label>
+      <div class="img-preview-area"></div>
+    </section>
+    <section class="form" hidden>
+      <label class="title-container">标题 <input placeholder="填写标题会有更多赞哦" maxlength="20"></label>
+      <h2 id="body-label">正文与话题</h2>
+      <div class="tiptap" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="body-label"></div>
+      <div id="creator-editor-topic-container" hidden></div>
+    </section>
+    <div class="footer">
+      <span>草稿箱</span>
+      <div class="actions">
+        <button id="save" type="button">保存草稿</button>
+        <button id="publish" type="button">发布</button>
+      </div>
+    </div>
+  </div>
+  <div role="alert" hidden></div>
+</main>
+<script>
+  const editor = document.querySelector('.tiptap');
+  const upload = document.querySelector('input[type=file]');
+  const thumbnails = document.querySelector('.img-preview-area');
+  const notice = document.querySelector('[role=alert]');
+  const topics = document.querySelector('#creator-editor-topic-container');
+  const save = document.querySelector('#save');
+  const config = window.fixtureConfig ?? {};
+  window.fixture = { uploaded: [], batches: [], replaceClicks: 0, saveClicks: 0, publishClicks: 0, topics: [] };
+  const showNotice = (text) => { notice.textContent = text; notice.hidden = false; };
+  if (config.save === 'missing') save.remove();
+  if (config.save === 'ambiguous') save.after(save.cloneNode(true));
+  if (config.save === 'stale') showNotice('草稿保存成功');
+  if (config.save === 'disabled') save.disabled = true;
+  upload.multiple = !!config.multipleOnEntry;
+  if (config.preloaded) document.querySelector('.form').hidden = false;
+  if (config.preloaded) editor.textContent = '已有笔记';
+  if (config.loginRequired) {
+    document.querySelector('.workbench').hidden = true;
+    const login = document.createElement('h2');
+    login.textContent = '扫码登录';
+    document.querySelector('main').append(login);
+  }
+
+  function receiveImages(event) {
+    const picker = event.target;
+    window.fixture.batches.push(picker.files.length);
+    for (const file of picker.files) {
+      window.fixture.uploaded.push(file.name);
+      const preview = document.createElement('figure');
+      preview.className = 'pr';
+      const image = document.createElement('img');
+      image.alt = '上传预览';
+      const caption = document.createElement('figcaption');
+      caption.textContent = '图片 ' + window.fixture.uploaded.length;
+      preview.append(image, caption);
+      thumbnails.append(preview);
+      setTimeout(() => {
+        image.src = URL.createObjectURL(file);
+        document.querySelector('.form').hidden = false;
+      }, config.demo ? 380 : 15);
+    }
+    picker.value = '';
+    if (config.splitPicker && picker === upload) {
+      const media = document.createElement('div');
+      media.className = 'img-list';
+      const replace = upload.cloneNode();
+      replace.addEventListener('change', () => window.fixture.replaceClicks++);
+      const add = upload.cloneNode();
+      add.multiple = true;
+      add.addEventListener('change', receiveImages);
+      media.append(replace, add);
+      upload.replaceWith(media);
+    }
+    if (config.restrictOnUpload) showNotice('请完成安全验证');
+  }
+  upload.addEventListener('change', receiveImages);
+
+  editor.addEventListener('input', () => {
+    const match = editor.innerText.match(/#([^#\n]+)$/u);
+    topics.hidden = true;
+    topics.replaceChildren();
+    if (!match) return;
+    const requested = match[1].trim();
+    if (!requested) return;
+    const suggested = config.missingTopic ? requested + '指南' : requested;
+    const item = document.createElement('button');
+    item.className = 'item';
+    const label = document.createElement('span');
+    label.className = 'name';
+    label.textContent = suggested;
+    item.append(label);
+    topics.append(item);
+    topics.hidden = false;
+    item.addEventListener('mousedown', (event) => event.preventDefault());
+    item.addEventListener('click', () => {
+      const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT);
+      const textNodes = [];
+      while (walker.nextNode()) textNodes.push(walker.currentNode);
+      const last = textNodes.at(-1);
+      last.textContent = last.textContent.slice(0, last.textContent.lastIndexOf('#'));
+      const token = document.createElement('a');
+      token.href = '#topic';
+      token.className = 'tiptap-topic';
+      token.contentEditable = 'false';
+      token.dataset.topic = JSON.stringify({ name: suggested, id: 'topic-' + window.fixture.topics.length });
+      token.textContent = '#' + suggested;
+      last.after(token);
+      const range = document.createRange();
+      range.setStartAfter(token);
+      range.collapse(true);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      window.fixture.topics.push(suggested);
+      topics.hidden = true;
+    });
+  });
+  editor.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') topics.hidden = true;
+  });
+
+  save.addEventListener('click', () => {
+    window.fixture.saveClicks++;
+    if (config.save === 'neutral') return;
+    if (config.save === 'failed') return showNotice('草稿保存失败');
+    if (config.save === 'restricted') return showNotice('操作频繁，请稍后再试');
+    showNotice('草稿保存成功');
+  });
+  document.querySelector('#publish').addEventListener('click', () => window.fixture.publishClicks++);
+</script>
+</html>

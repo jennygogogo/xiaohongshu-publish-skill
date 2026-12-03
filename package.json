@@ -1,0 +1,15 @@
+{
+  "name": "xiaohongshu-publish-skill",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prepare Xiaohongshu image notes and hand them to a human reviewer.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "xhs-publish": "scripts/xhs.mjs" },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": { "playwright": "1.65.2" }
+}
